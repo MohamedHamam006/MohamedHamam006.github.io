@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mohamed Hamam — Data Analytics & BI Portfolio Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; font-size: 11pt; }
+      main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+      section { break-inside: avoid; page-break-inside: avoid; margin-bottom: 18px !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; background: #ffffff !important; }
+      a { text-decoration: none !important; color: #0f172a !important; }
+    }
+    .nav-link.active {
+      background-color: #eef2ff;
+      color: #4f46e5;
+      font-weight: 600;
+    }
+    .dark .nav-link.active {
+      background-color: rgba(79, 70, 229, 0.2);
+      color: #a5b4fc;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden no-print sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+      <span class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center text-sm">MH</span>
+      <span>Mohamed Hamam</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold lang-btn">EN</button>
+      <button onclick="toggleTheme()" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-sm" aria-label="Theme">🌓</button>
+      <button onclick="toggleMobileMenu()" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-bold" aria-label="Menu">☰</button>
+    </div>
+  </header>
+
+  <!-- Mobile Overlay -->
+  <div id="mobile-overlay" onclick="closeMobileMenu()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden lg:hidden no-print"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="no-print fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between p-5">
+    <div>
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-bold text-lg flex items-center justify-center shadow-md shrink-0">MH</div>
+        <div>
+          <h1 class="font-bold text-sm leading-tight">Mohamed Hamam</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="roleSubtitle">Data Analytics & BI</p>
+        </div>
+      </div>
+
+      <nav class="space-y-1 text-sm font-medium" id="sidebar-nav">
+        <a href="#overview" onclick="closeMobileMenu()" class="nav-link active block px-3 py-2.5 rounded-lg hover:bg-brand-50 dark:hover:bg-slate-800 transition" data-i18n="navOverview">Panoramica</a>
+        <a href="#progetti" onclick="closeMobileMenu()" class="nav-link block px-3 py-2.5 rounded-lg hover:bg-brand-50 dark:hover:bg-slate-800 transition" data-i18n="navProjects">Progetti in Evidenza</a>
+        <a href="#competenze" onclick="closeMobileMenu()" class="nav-link block px-3 py-2.5 rounded-lg hover:bg-brand-50 dark:hover:bg-slate-800 transition" data-i18n="navSkills">Stack & Competenze</a>
+        <a href="#certificazioni" onclick="closeMobileMenu()" class="nav-link block px-3 py-2.5 rounded-lg hover:bg-brand-50 dark:hover:bg-slate-800 transition" data-i18n="navCerts">Certificazioni & BLSD</a>
+        <a href="#esperienze" onclick="closeMobileMenu()" class="nav-link block px-3 py-2.5 rounded-lg hover:bg-brand-50 dark:hover:bg-slate-800 transition" data-i18n="navExp">Esperienze & Studio</a>
+        <a href="#contatti" onclick="closeMobileMenu()" class="nav-link block px-3 py-2.5 rounded-lg hover:bg-brand-50 dark:hover:bg-slate-800 transition" data-i18n="navContact">Contatti</a>
+      </nav>
+    </div>
+
+    <div class="space-y-2 pt-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="flex gap-2">
+        <button onclick="toggleLanguage()" class="flex-1 py-2 px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition lang-btn">EN</button>
+        <button onclick="toggleTheme()" class="flex-1 py-2 px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-i18n="themeBtn">Tema</button>
+      </div>
+      <button onclick="window.print()" class="w-full py-2.5 px-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition shadow-sm" data-i18n="printBtn">
+        Salva PDF / Stampa CV
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="lg:ml-64 p-5 sm:p-8 lg:p-10 max-w-6xl mx-auto space-y-10">
+
+    <!-- Overview / Hero -->
+    <section id="overview" class="space-y-6 scroll-mt-20">
+      <div class="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <span class="no-print inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" data-i18n="statusBadge">
+              ● Disponibile per stage & ruoli junior Data/BI
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Mohamed Naser Ahmed El Sayed Hamam
+            </h2>
+            <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed" data-i18n="heroBio">
+              Neodiplomato al Liceo Scientifico "Carlo Alberto" di Novara con forte attitudine al pensiero critico e alla risoluzione di problemi complessi. Specializzato attraverso percorsi certificati in Data Analytics, Business Intelligence e Machine Learning, costruisco pipeline dati e dashboard end-to-end orientate alle decisioni aziendali.
+            </p>
+            <div class="no-print flex flex-wrap gap-2 pt-2">
+              <a href="https://github.com/MohamedHamam006" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition">
+                GitHub: MohamedHamam006 ↗
+              </a>
+              <a href="mailto:mohamedhamam89765@gmail.com" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-i18n="emailBtn">
+                Invia Email
+              </a>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5 text-xs text-slate-600 dark:text-slate-300 shrink-0 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+            <p><strong class="text-slate-900 dark:text-white" data-i18n="lblBase">Base:</strong> Cerano (NO), Italia</p>
+            <p><strong class="text-slate-900 dark:text-white" data-i18n="lblBirth">Nato il:</strong> 03/06/2006</p>
+            <p><strong class="text-slate-900 dark:text-white" data-i18n="lblNat">Nazionalità:</strong> Italiana</p>
+            <p><strong class="text-slate-900 dark:text-white" data-i18n="lblLicense">Patente:</strong> B (02/2026)</p>
+            <p><strong class="text-slate-900 dark:text-white">Email:</strong> mohamedhamam89765@gmail.com</p>
+            <p><strong class="text-slate-900 dark:text-white">Tel:</strong> +39 350 857 4872</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-i18n="kpi1Label">Case Study</p>
+          <p class="text-2xl font-bold mt-1 text-brand-600 dark:text-brand-400">4</p>
+          <p class="text-xs text-slate-400 mt-1" data-i18n="kpi1Sub">End-to-End Analytics & ML</p>
+        </div>
+        <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-i18n="kpi2Label">Certificazioni Pro</p>
+          <p class="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">3 Google + BLSD</p>
+          <p class="text-xs text-slate-400 mt-1" data-i18n="kpi2Sub">290 ore totali · Badge Credly</p>
+        </div>
+        <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-i18n="kpi3Label">Lingue</p>
+          <p class="text-2xl font-bold mt-1">3</p>
+          <p class="text-xs text-slate-400 mt-1" data-i18n="kpi3Sub">IT / AR · EN C2/C1</p>
+        </div>
+        <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-i18n="kpi4Label">Formazione</p>
+          <p class="text-2xl font-bold mt-1">EQF 4</p>
+          <p class="text-xs text-slate-400 mt-1" data-i18n="kpi4Sub">Liceo Scientifico (Novara)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progetti Case Study -->
+    <section id="progetti" class="space-y-5 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h3 class="text-xl font-bold" data-i18n="projectsTitle">Progetti in Evidenza (Case Study)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="projectsSub">Problema, soluzione tecnica, metriche raggiunte e architettura.</p>
+        </div>
+        <a href="https://github.com/MohamedHamam006" target="_blank" rel="noopener noreferrer" class="no-print text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+          github.com/MohamedHamam006 ↗
+        </a>
+      </div>
+
+      <div id="featured-projects" class="grid md:grid-cols-2 gap-5">
+        <!-- Popolato via JS per supportare IT/EN e Modal -->
+      </div>
+
+      <!-- Altri repo secondari da API GitHub -->
+      <div class="no-print pt-4 space-y-3">
+        <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300" data-i18n="otherReposTitle">Altri Repository Pubblici (Sync GitHub)</h4>
+        <div id="github-repos" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="col-span-full bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-500" data-i18n="loadingRepos">
+            Caricamento dei repository secondari da GitHub...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stack Tecnico & Grafico Competenze -->
+    <section id="competenze" class="space-y-5 scroll-mt-20">
+      <h3 class="text-xl font-bold" data-i18n="skillsTitle">Stack Tecnico & Competenze</h3>
+
+      <div class="grid lg:grid-cols-5 gap-6">
+        <!-- Categorie -->
+        <div class="lg:col-span-3 space-y-4">
+          <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 mb-3" data-i18n="catLang">Linguaggi & Data Science</h4>
+            <div class="flex flex-wrap gap-2 text-xs font-medium">
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Python (OOP)</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Pandas</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Scikit-learn</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">SQL</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Pytest</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Jupyter Notebook</span>
+            </div>
+          </div>
+
+          <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-3" data-i18n="catBi">BI & Visualizzazione</h4>
+            <div class="flex flex-wrap gap-2 text-xs font-medium">
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Power BI</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Tableau Public</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Streamlit</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">GeoJSON</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Excel / Office</span>
+            </div>
+          </div>
+
+          <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-3" data-i18n="catDb">Database, Cloud & DevOps</h4>
+            <div class="flex flex-wrap gap-2 text-xs font-medium">
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">PostgreSQL</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">DuckDB</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">SQLite</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">BigQuery</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">FastAPI</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Docker</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">SolidWorks / Inventor</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grafico Radar Chart.js -->
+        <div class="lg:col-span-2 print-card bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <h4 class="text-sm font-bold" data-i18n="chartTitle">Distribuzione Competenze</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="chartSub">Visualizzazione interattiva per area</p>
+          </div>
+          <div class="relative w-full h-64 mt-4">
+            <canvas id="skillsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lingue -->
+      <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h4 class="text-sm font-bold mb-3" data-i18n="langsTitle">Competenze Linguistiche</h4>
+        <div class="grid sm:grid-cols-3 gap-4 text-sm">
+          <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+            <span class="font-medium" data-i18n="langIt">Italiano</span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 font-semibold" data-i18n="langNative">Madrelingua</span>
+          </div>
+          <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+            <span class="font-medium" data-i18n="langAr">Arabo</span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 font-semibold" data-i18n="langNative">Madrelingua</span>
+          </div>
+          <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+            <span class="font-medium" data-i18n="langEn">Inglese</span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300 font-semibold">C2 Ascolto/Lettura · C1</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Certificazioni -->
+    <section id="certificazioni" class="space-y-4 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h3 class="text-xl font-bold" data-i18n="certsTitle">Certificazioni & Abilitazioni</h3>
+        <div class="flex flex-wrap gap-2 no-print text-xs font-medium">
+          <button onclick="filterCerts('all', this)" class="cert-btn px-3 py-1.5 rounded-full bg-brand-600 text-white" data-i18n="filterAll">Tutte</button>
+          <button onclick="filterCerts('data', this)" class="cert-btn px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Data & BI</button>
+          <button onclick="filterCerts('altro', this)" class="cert-btn px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" data-i18n="filterOther">Abilitazioni</button>
+        </div>
+      </div>
+
+      <div id="certs-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div data-cat="data" class="cert-card print-card bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">Google · 09/2026</span>
+              <span class="text-xs text-slate-400">100 h</span>
+            </div>
+            <h4 class="font-bold text-sm mt-1">Google Data Analytics</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Raccolta, pulizia, analisi e visualizzazione dati con SQL, Python, spreadsheet e Tableau.</p>
+          </div>
+          <a href="https://www.credly.com/badges/311d79be-429e-499e-a1f9-4e64a0b04733/linked_in_profile" target="_blank" rel="noopener noreferrer" class="no-print mt-3 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Badge Credly ↗</a>
+        </div>
+
+        <div data-cat="data" class="cert-card print-card bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">Google · 10/2026</span>
+              <span class="text-xs text-slate-400">50 h</span>
+            </div>
+            <h4 class="font-bold text-sm mt-1">Google Business Intelligence</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Modellazione dati, SQL, BigQuery, dashboard e reportistica decisionale in Tableau.</p>
+          </div>
+          <a href="https://www.credly.com/badges/863d3083-423d-4fef-9ad6-19f4eff4a435/linked_in_profile" target="_blank" rel="noopener noreferrer" class="no-print mt-3 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Badge Credly ↗</a>
+        </div>
+
+        <div data-cat="data" class="cert-card print-card bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">Google · 12/2026</span>
+              <span class="text-xs text-slate-400">~140 h</span>
+            </div>
+            <h4 class="font-bold text-sm mt-1">Google Advanced Data Analytics</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Statistica, Python, regressione, machine learning e progetti pratici con Jupyter Notebook.</p>
+          </div>
+          <a href="https://www.credly.com/badges/b764a4a3-6b39-474c-87e4-15a31568ed93/linked_in_profile" target="_blank" rel="noopener noreferrer" class="no-print mt-3 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Badge Credly ↗</a>
+        </div>
+
+        <div data-cat="altro" class="cert-card print-card bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">Croce Rossa Italiana · 03/2026</span>
+          <h4 class="font-bold text-sm mt-1">Esecutore BLSD</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Abilitazione RCP e uso DAE su soggetto adulto e pediatrico secondo le linee guida vigenti.</p>
+        </div>
+
+        <div data-cat="altro" class="cert-card print-card bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Autoscuola Marchetti · 02/2026</span>
+          <h4 class="font-bold text-sm mt-1">Patente B</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Titolare di patente di guida di categoria B.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Esperienze & Formazione -->
+    <section id="esperienze" class="grid md:grid-cols-2 gap-6 scroll-mt-20">
+      <div class="print-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+        <h3 class="text-lg font-bold" data-i18n="expTitle">Esperienze Lavorative</h3>
+        <div class="border-l-2 border-brand-500 pl-4 space-y-5">
+          <div>
+            <p class="text-xs font-semibold text-brand-600 dark:text-brand-400">07/2025 · Novara, Italia</p>
+            <h4 class="font-bold text-sm mt-0.5">Geo4Map S.r.l.</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1" data-i18n="expGeo">
+              Addetto alla ricerca dati e creazione itinerari cartografici (Progetto PCTO – 40 ore).
+            </p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-brand-600 dark:text-brand-400">10/06/2024 – 10/09/2024 · Agognate, Italia</p>
+            <h4 class="font-bold text-sm mt-0.5">Amazon</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1" data-i18n="expAmz">
+              Addetto al censimento e catalogazione ricambi di manutenzione.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="print-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+        <h3 class="text-lg font-bold" data-i18n="eduTitle">Istruzione e Formazione</h3>
+        <div class="border-l-2 border-emerald-500 pl-4 space-y-2">
+          <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">13/09/2021 – 02/07/2026 · Novara, Italia</p>
+          <h4 class="font-bold text-sm" data-i18n="eduDegree">Diploma di Liceo Scientifico (EQF 4)</h4>
+          <p class="text-xs font-medium text-slate-700 dark:text-slate-300">Liceo Classico e Scientifico Statale "Carlo Alberto"</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed" data-i18n="eduDesc">
+            Approfondimento in Matematica (analisi, calcolo differenziale e integrale, pensiero logico-deduttivo), Fisica (meccanica, termodinamica, elettromagnetismo) e Chimica (stechiometria, chimica organica e biochimica).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contatti -->
+    <section id="contatti" class="print-card bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-bold" data-i18n="contactTitle">Contatti</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cerano (Novara), Italia</p>
+        </div>
+        <div class="flex flex-wrap gap-3 text-xs font-medium">
+          <a href="mailto:mohamedhamam89765@gmail.com" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700 transition">
+            ✉ mohamedhamam89765@gmail.com
+          </a>
+          <a href="tel:+393508574872" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700 transition">
+            ☎ +39 350 857 4872
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-400 pb-6">
+      © 2026 Mohamed Naser Ahmed El Sayed Hamam · Data Analytics Dashboard
+    </footer>
+  </main>
+
+  <!-- Modal Dettagli Progetto -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm no-print" onclick="if(event.target === this) closeModal()">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="modal-tag" class="text-xs font-semibold text-brand-600 dark:text-brand-400"></span>
+          <h3 id="modal-title" class="text-lg font-bold mt-0.5"></h3>
+        </div>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p><strong class="text-slate-900 dark:text-white" data-i18n="modalArchLabel">Architettura & Soluzione:</strong> <span id="modal-arch"></span></p>
+        <p><strong class="text-slate-900 dark:text-white" data-i18n="modalMetricsLabel">Risultati & Metriche:</strong> <span id="modal-metrics"></span></p>
+        <div>
+          <strong class="text-slate-900 dark:text-white block mb-1.5">Stack:</strong>
+          <div id="modal-stack" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold" data-i18n="modalClose">Chiudi</button>
+        <a id="modal-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
+          GitHub ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentLang = 'it';
+    let skillsChart = null;
+
+    const i18n = {
+      it: {
+        roleSubtitle: 'Data Analytics & BI',
+        navOverview: 'Panoramica',
+        navProjects: 'Progetti in Evidenza',
+        navSkills: 'Stack & Competenze',
+        navCerts: 'Certificazioni & BLSD',
+        navExp: 'Esperienze & Studio',
+        navContact: 'Contatti',
+        themeBtn: 'Tema',
+        printBtn: 'Salva PDF / Stampa CV',
+        statusBadge: '● Disponibile per stage & ruoli junior Data/BI',
+        heroBio: 'Neodiplomato al Liceo Scientifico "Carlo Alberto" di Novara con forte attitudine al pensiero critico e alla risoluzione di problemi complessi. Specializzato attraverso percorsi certificati in Data Analytics, Business Intelligence e Machine Learning, costruisco pipeline dati e dashboard end-to-end orientate alle decisioni aziendali.',
+        emailBtn: 'Invia Email',
+        lblBase: 'Base:',
+        lblBirth: 'Nato il:',
+        lblNat: 'Nazionalità:',
+        lblLicense: 'Patente:',
+        kpi1Label: 'Case Study',
+        kpi1Sub: 'End-to-End Analytics & ML',
+        kpi2Label: 'Certificazioni Pro',
+        kpi2Sub: '290 ore totali · Badge Credly',
+        kpi3Label: 'Lingue',
+        kpi3Sub: 'IT / AR · EN C2/C1',
+        kpi4Label: 'Formazione',
+        kpi4Sub: 'Liceo Scientifico (Novara)',
+        projectsTitle: 'Progetti in Evidenza (Case Study)',
+        projectsSub: 'Problema, soluzione tecnica, metriche raggiunte e architettura.',
+        otherReposTitle: 'Altri Repository Pubblici (Sync GitHub)',
+        loadingRepos: 'Caricamento dei repository secondari da GitHub...',
+        skillsTitle: 'Stack Tecnico & Competenze',
+        catLang: 'Linguaggi & Data Science',
+        catBi: 'BI & Visualizzazione',
+        catDb: 'Database, Cloud & DevOps',
+        chartTitle: 'Distribuzione Competenze',
+        chartSub: 'Visualizzazione interattiva per area',
+        langsTitle: 'Competenze Linguistiche',
+        langIt: 'Italiano',
+        langAr: 'Arabo',
+        langEn: 'Inglese',
+        langNative: 'Madrelingua',
+        certsTitle: 'Certificazioni & Abilitazioni',
+        filterAll: 'Tutte',
+        filterOther: 'Abilitazioni',
+        expTitle: 'Esperienze Lavorative',
+        expGeo: 'Addetto alla ricerca dati e creazione itinerari cartografici (Progetto PCTO – 40 ore).',
+        expAmz: 'Addetto al censimento e catalogazione ricambi di manutenzione.',
+        eduTitle: 'Istruzione e Formazione',
+        eduDegree: 'Diploma di Liceo Scientifico (EQF 4)',
+        eduDesc: 'Approfondimento in Matematica (analisi, calcolo differenziale e integrale, pensiero logico-deduttivo), Fisica (meccanica, termodinamica, elettromagnetismo) e Chimica (stechiometria, chimica organica e biochimica).',
+        contactTitle: 'Contatti',
+        btnDetails: 'Dettagli / Architettura',
+        modalArchLabel: 'Architettura & Soluzione:',
+        modalMetricsLabel: 'Risultati & Metriche:',
+        modalClose: 'Chiudi',
+        lblProblem: 'Problema:',
+        lblResult: 'Risultato:',
+        chartLabels: ['Data Analysis', 'Business Intelligence', 'Machine Learning', 'Data Engineering', 'Software & Testing']
+      },
+      en: {
+        roleSubtitle: 'Data Analytics & BI',
+        navOverview: 'Overview',
+        navProjects: 'Featured Projects',
+        navSkills: 'Stack & Skills',
+        navCerts: 'Certifications & BLSD',
+        navExp: 'Experience & Education',
+        navContact: 'Contact',
+        themeBtn: 'Theme',
+        printBtn: 'Save PDF / Print CV',
+        statusBadge: '● Open to internships & junior Data/BI roles',
+        heroBio: 'High school graduate in Scientific Studies ("Carlo Alberto", Novara) with strong critical thinking and complex problem-solving skills. Trained through certified tracks in Data Analytics, Business Intelligence, and Machine Learning, building end-to-end data pipelines and decision-ready dashboards.',
+        emailBtn: 'Send Email',
+        lblBase: 'Location:',
+        lblBirth: 'Born:',
+        lblNat: 'Nationality:',
+        lblLicense: 'Driving License:',
+        kpi1Label: 'Case Studies',
+        kpi1Sub: 'End-to-End Analytics & ML',
+        kpi2Label: 'Pro Certifications',
+        kpi2Sub: '290 total hours · Credly',
+        kpi3Label: 'Languages',
+        kpi3Sub: 'IT / AR · EN C2/C1',
+        kpi4Label: 'Education',
+        kpi4Sub: 'Scientific High School (Novara)',
+        projectsTitle: 'Featured Projects (Case Studies)',
+        projectsSub: 'Problem statement, technical solution, metrics, and architecture.',
+        otherReposTitle: 'Other Public Repositories (GitHub Sync)',
+        loadingRepos: 'Loading secondary repositories from GitHub...',
+        skillsTitle: 'Technical Stack & Skills',
+        catLang: 'Languages & Data Science',
+        catBi: 'BI & Visualization',
+        catDb: 'Database, Cloud & DevOps',
+        chartTitle: 'Skill Distribution',
+        chartSub: 'Interactive visualization by domain',
+        langsTitle: 'Language Skills',
+        langIt: 'Italian',
+        langAr: 'Arabic',
+        langEn: 'English',
+        langNative: 'Native',
+        certsTitle: 'Certifications & Licenses',
+        filterAll: 'All',
+        filterOther: 'Licenses',
+        expTitle: 'Work Experience',
+        expGeo: 'Data research and cartographic itinerary creation assistant (PCTO Project – 40 hours).',
+        expAmz: 'Maintenance spare parts inventory and cataloging assistant.',
+        eduTitle: 'Education & Training',
+        eduDegree: 'Scientific High School Diploma (EQF 4)',
+        eduDesc: 'Focused on Mathematics (calculus, differential/integral analysis, logical reasoning), Physics (mechanics, thermodynamics, electromagnetism), and Chemistry (stoichiometry, organic chemistry, biochemistry).',
+        contactTitle: 'Contact',
+        btnDetails: 'Details / Architecture',
+        modalArchLabel: 'Architecture & Solution:',
+        modalMetricsLabel: 'Results & Metrics:',
+        modalClose: 'Close',
+        lblProblem: 'Problem:',
+        lblResult: 'Result:',
+        chartLabels: ['Data Analysis', 'Business Intelligence', 'Machine Learning', 'Data Engineering', 'Software & Testing']
+      }
+    };
+
+    const featuredProjects = [
+      {
+        id: 'olist',
+        tag: 'Business Intelligence · End-to-End',
+        title: 'Olist Supply Chain & Margin Analytics Control Tower',
+        problem: {
+          it: 'Monitorare la supply chain e i margini operativi su dati e-commerce complessi e frammentati.',
+          en: 'Monitor supply chain performance and operating margins across complex, fragmented e-commerce data.'
+        },
+        result: {
+          it: 'Dashboard Power BI interattive per tempi di consegna e redditività.',
+          en: 'Interactive Power BI dashboards tracking delivery lead times and profitability.'
+        },
+        arch: {
+          it: 'Pipeline ETL in Python/SQL con modellazione analitica in DuckDB e layer di presentazione in Power BI.',
+          en: 'Python/SQL ETL pipeline with analytical modeling in DuckDB and presentation layer in Power BI.'
+        },
+        metrics: {
+          it: 'Analisi end-to-end dei margini, ritardi di spedizione e KPI logistici in un unico cruscotto.',
+          en: 'End-to-end margin analysis, shipping delay tracking, and logistics KPIs unified in one control tower.'
+        },
+        stack: ['Python', 'SQL', 'DuckDB', 'Power BI'],
+        url: 'https://github.com/MohamedHamam006/olist-control-tower'
+      },
+      {
+        id: 'airbnb',
+        tag: 'Geospatial Analytics',
+        title: 'Milan Airbnb Investment Analyzer',
+        problem: {
+          it: 'Valutare la redditività reale degli investimenti immobiliari a breve termine su Milano.',
+          en: 'Evaluate the actual profitability of short-term real estate investments in Milan.'
+        },
+        result: {
+          it: 'Analisi incrociata di 21.589 annunci con Open Data comunali.',
+          en: 'Cross-analysis of 21,589 listings integrated with municipal Open Data.'
+        },
+        arch: {
+          it: 'Ingestion e pulizia in Python/Pandas, join tariffari e geospaziali in SQLite con confini GeoJSON e mappe interattive in Tableau Public.',
+          en: 'Ingestion and cleaning in Python/Pandas, pricing and geospatial joins in SQLite using GeoJSON boundaries, visualized in Tableau Public.'
+        },
+        metrics: {
+          it: '21.589 annunci analizzati con identificazione immediata dei quartieri a maggiore rendimento.',
+          en: '21,589 listings analyzed with instant identification of high-yield neighborhoods.'
+        },
+        stack: ['Python', 'Pandas', 'SQL', 'SQLite', 'GeoJSON', 'Tableau Public'],
+        url: 'https://github.com/MohamedHamam006/milan-airbnb-investment-analyzer'
+      },
+      {
+        id: 'pdm',
+        tag: 'Machine Learning · MLOps',
+        title: 'Predictive Maintenance Engine',
+        problem: {
+          it: 'Rilevare anomalie industriali in anticipo per ridurre i fermi macchina non programmati.',
+          en: 'Detect industrial anomalies early to minimize unplanned machine downtime.'
+        },
+        result: {
+          it: 'Pipeline ML su 10.000 record sensori (AI4I 2020) con test automatizzati.',
+          en: 'ML pipeline on 10,000 sensor records (AI4I 2020) with automated testing.'
+        },
+        arch: {
+          it: 'Architettura Python orientata agli oggetti (OOP) con Isolation Forest (unsupervised anomaly detection) e suite di test Pytest.',
+          en: 'Object-oriented Python architecture featuring Isolation Forest (unsupervised anomaly detection) and Pytest test suite.'
+        },
+        metrics: {
+          it: '10.000 record analizzati; focus su affidabilità del codice e rilevamento guasti (64.7% recall).',
+          en: '10,000 records analyzed; focused on code reliability and fault detection (64.7% recall).'
+        },
+        stack: ['Python (OOP)', 'Scikit-learn', 'Pytest'],
+        url: 'https://github.com/MohamedHamam006/predictive-maintenance-engine'
+      },
+      {
+        id: 'telemetry',
+        tag: 'Data Engineering & Real-Time',
+        title: 'Automotive Telemetry Control System',
+        problem: {
+          it: 'Centralizzare e monitorare in tempo reale i flussi telemetrici per individuare criticità operative.',
+          en: 'Centralize and monitor real-time telemetry streams to detect operational issues.'
+        },
+        result: {
+          it: 'Interfaccia di controllo reattiva supportata da API e containerizzazione.',
+          en: 'Responsive control interface backed by APIs and containerization.'
+        },
+        arch: {
+          it: 'Backend modulare con FastAPI, database relazionale PostgreSQL, frontend interattivo Streamlit e deploy containerizzato con Docker.',
+          en: 'Modular backend with FastAPI, PostgreSQL relational database, interactive Streamlit frontend, and Docker containerization.'
+        },
+        metrics: {
+          it: 'Monitoraggio strutturato e scalabile dei segnali telemetrici con architettura pronta al deploy.',
+          en: 'Structured, scalable telemetry signal monitoring with a deployment-ready architecture.'
+        },
+        stack: ['Python', 'FastAPI', 'PostgreSQL', 'Streamlit', 'Docker'],
+        url: 'https://github.com/MohamedHamam006'
+      }
+    ];
+
+    function renderProjects() {
+      const container = document.getElementById('featured-projects');
+      const t = i18n[currentLang];
+      container.innerHTML = featuredProjects.map(p => `
+        <article class="print-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div class="space-y-3">
+            <span class="text-xs font-semibold text-brand-600 dark:text-brand-400">${p.tag}</span>
+            <h4 class="font-bold text-base leading-snug">${p.title}</h4>
+            <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+              <p><strong class="text-slate-900 dark:text-white">${t.lblProblem}</strong> ${p.problem[currentLang]}</p>
+              <p><strong class="text-slate-900 dark:text-white">${t.lblResult}</strong> ${p.result[currentLang]}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${p.stack.map(s => `<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-700 dark:text-slate-300">${s}</span>`).join('')}
+            </div>
+          </div>
+          <div class="no-print flex items-center gap-2 pt-4 mt-4 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="openModal('${p.id}')" class="flex-1 py-2 px-3 rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300 text-xs font-semibold hover:bg-brand-100 dark:hover:bg-brand-900/50 transition">
+              ${t.btnDetails}
+            </button>
+            <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              GitHub ↗
+            </a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openModal(id) {
+      const p = featuredProjects.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('modal-tag').textContent = p.tag;
+      document.getElementById('modal-title').textContent = p.title;
+      document.getElementById('modal-arch').textContent = p.arch[currentLang];
+      document.getElementById('modal-metrics').textContent = p.metrics[currentLang];
+      document.getElementById('modal-stack').innerHTML = p.stack.map(s => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium">${s}</span>`).join('');
+      document.getElementById('modal-link').href = p.url;
+      const modal = document.getElementById('project-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('project-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById('skillsChart').getContext('2d');
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+      const gridColor = isDark ? 'rgba(148,163,184,0.2)' : 'rgba(148,163,184,0.3)';
+
+      if (skillsChart) skillsChart.destroy();
+      skillsChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: i18n[currentLang].chartLabels,
+          datasets: [{
+            label: 'Level',
+            data: [90, 88, 76, 80, 74],
+            backgroundColor: 'rgba(99, 102, 241, 0.25)',
+            borderColor: '#6366f1',
+            borderWidth: 2,
+            pointBackgroundColor: '#4f46e5',
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: { display: false },
+              grid: { color: gridColor },
+              angleLines: { color: gridColor },
+              pointLabels: { color: textColor, font: { size: 11, weight: '500' } }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'it' ? 'en' : 'it';
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll('.lang-btn').forEach(b => b.textContent = currentLang === 'it' ? 'EN' : 'IT');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+      renderProjects();
+      renderChart();
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      renderChart();
+    }
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('mobile-overlay').classList.toggle('hidden');
+    }
+    function closeMobileMenu() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('mobile-overlay').classList.add('hidden');
+    }
+
+    function filterCerts(cat, btn) {
+      document.querySelectorAll('.cert-btn').forEach(b => {
+        b.className = 'cert-btn px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700';
+      });
+      btn.className = 'cert-btn px-3 py-1.5 rounded-full bg-brand-600 text-white';
+      document.querySelectorAll('.cert-card').forEach(card => {
+        card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'flex' : 'none';
+      });
+    }
+
+    // ScrollSpy
+    const sections = document.querySelectorAll('main section[id]');
+    const navLinks = document.querySelectorAll('#sidebar-nav .nav-link');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-25% 0px -60% 0px' });
+    sections.forEach(sec => observer.observe(sec));
+
+    // Fetch secondary GitHub repos (excluding featured)
+    async function loadGitHubRepos() {
+      const container = document.getElementById('github-repos');
+      const featuredNames = ['olist-control-tower', 'milan-airbnb-investment-analyzer', 'predictive-maintenance-engine'];
+      try {
+        const res = await fetch('https://api.github.com/users/MohamedHamam006/repos?sort=updated&per_page=9');
+        if (!res.ok) throw new Error('Rate limit');
+        const repos = (await res.json()).filter(r => !featuredNames.includes(r.name.toLowerCase())).slice(0, 6);
+        if (!repos.length) {
+          container.innerHTML = `<div class="col-span-full text-xs text-slate-500">Tutti i repository principali sono già mostrati sopra nei Case Study.</div>`;
+          return;
+        }
+        container.innerHTML = repos.map(repo => `
+          <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer" class="block bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-brand-500 transition shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <h5 class="font-bold text-xs truncate">${repo.name}</h5>
+              <span class="text-xs text-slate-400">↗</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${repo.description || 'Repository GitHub.'}</p>
+            <div class="flex items-center gap-3 mt-3 text-[11px] text-slate-400">
+              ${repo.language ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">${repo.language}</span>` : ''}
+              <span>★ ${repo.stargazers_count}</span>
+            </div>
+          </a>
+        `).join('');
+      } catch (e) {
+        container.innerHTML = `<div class="col-span-full text-xs text-slate-500">Sync API non disponibile (rate limit GitHub). Esplora tutto su <a href="https://github.com/MohamedHamam006" target="_blank" class="text-brand-600 underline font-medium">github.com/MohamedHamam006</a>.</div>`;
+      }
+    }
+
+    renderProjects();
+    renderChart();
+    loadGitHubRepos();
+  </script>
+</body>
+</html>
